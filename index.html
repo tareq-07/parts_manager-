@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Parts Manager</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+    h1 { text-align: center; }
+    input, textarea { margin: 5px; padding: 8px; width: 95%; }
+    button { margin: 5px; padding: 10px; background: green; color: white; border: none; cursor: pointer; }
+    button:hover { background: darkgreen; }
+    .part-card { background: white; padding: 10px; margin: 10px 0; border-radius: 5px; }
+    .part-card img { max-width: 150px; display: block; margin-top: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Parts Manager</h1>
+
+  <h3>Add New Part</h3>
+  <input type="text" id="partNumber" placeholder="Part Number">
+  <input type="text" id="partName" placeholder="Part Name">
+  <textarea id="partDesc" placeholder="Description"></textarea>
+  <input type="file" id="partImage" accept="image/*">
+  <button onclick="addPart()">Add Part</button>
+
+  <h3>Search</h3>
+  <input type="text" id="searchBox" placeholder="Search by name or number" onkeyup="searchParts()">
+
+  <div id="partsList"></div>
+
+  <script>
+    let parts = [];
+
+    function addPart() {
+      let number = document.getElementById('partNumber').value;
+      let name = document.getElementById('partName').value;
+      let desc = document.getElementById('partDesc').value;
+      let imageFile = document.getElementById('partImage').files[0];
+
+      if (!number || !name) {
+        alert("Part number and name required!");
+        return;
+      }
+
+      let reader = new FileReader();
+      reader.onload = function(e) {
+        let imgData = e.target.result;
+
+        let part = { number, name, desc, img: imgData };
+        parts.push(part);
+        displayParts();
+      };
+      if (imageFile) {
+        reader.readAsDataURL(imageFile);
+      } else {
+        let part = { number, name, desc, img: "" };
+        parts.push(part);
+        displayParts();
+      }
+
+      // clear inputs
+      document.getElementById('partNumber').value = "";
+      document.getElementById('partName').value = "";
+      document.getElementById('partDesc').value = "";
+      document.getElementById('partImage').value = "";
+    }
+
+    function displayParts() {
+      let list = document.getElementById('partsList');
+      list.innerHTML = "";
+      parts.forEach((p, i) => {
+        let div = document.createElement('div');
+        div.className = 'part-card';
+        div.innerHTML = `
+          <b>${p.number}</b> - ${p.name} <br>
+          ${p.desc ? "<i>" + p.desc + "</i><br>" : ""}
+          ${p.img ? "<img src='" + p.img + "'>" : ""}
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function searchParts() {
+      let query = document.getElementById('searchBox').value.toLowerCase();
+      let list = document.getElementById('partsList');
+      list.innerHTML = "";
+      parts.filter(p => p.number.toLowerCase().includes(query) || p.name.toLowerCase().includes(query))
+        .forEach(p => {
+          let div = document.createElement('div');
+          div.className = 'part-card';
+          div.innerHTML = `
+            <b>${p.number}</b> - ${p.name} <br>
+            ${p.desc ? "<i>" + p.desc + "</i><br>" : ""}
+            ${p.img ? "<img src='" + p.img + "'>" : ""}
+          `;
+          list.appendChild(div);
+        });
+    }
+  </script>
+</body>
+</html>
